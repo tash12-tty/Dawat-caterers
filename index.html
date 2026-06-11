@@ -6,6 +6,7 @@
 <title>Dawat Caterers – Premium Catering Services</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check-compat.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -438,6 +439,11 @@ const app = initializeApp({
   messagingSenderId:"719274841723",
   appId:"1:719274841723:web:265b217ab0274314c8f4de"
 });
+const appCheck = firebase.appCheck();
+appCheck.activate(
+  new firebase.appCheck.ReCaptchaV3Provider(6Lc7QhktAAAAAE6V_dl9ToHwd8tyPX44h3-9YeXK),
+  true
+);
 const db = getFirestore(app);
 window.__db = db;
 window.__col = collection;
@@ -451,7 +457,10 @@ window.addEventListener('scroll',()=>document.getElementById('nav').classList.to
 function toggleMob(){document.getElementById('mob-menu').classList.toggle('open')}
 function closeMob(){document.getElementById('mob-menu').classList.remove('open')}
 
-function genOid(){return'DWT-'+Date.now().toString(36).toUpperCase().slice(-4)+Math.floor(Math.random()*900+100)}
+function genOid(){ 
+return 'DWT-' + crypto.randomUUID().replace(/-/g,'').slice(0,10).toUpperCase();
+}
+let lastSubmit = 0;
 let currentOid=genOid();
 document.getElementById('f-oid').value=currentOid;
 document.getElementById('f-date').min=new Date().toISOString().split('T')[0];
@@ -476,6 +485,11 @@ document.getElementById('f-menu').addEventListener('change',function(){
 });
 function toggleX(cb,id){document.getElementById(id).classList.toggle('show',cb.checked)}
 
+function safe(str){
+  const d = document.createElement('div');
+  d.textContent = String(str);
+  return d.innerHTML;
+}
 function showToast(msg,err=true){
   const t=document.getElementById('toast');
   t.textContent=msg;t.style.background=err?'var(--spice)':'#264D10';
@@ -524,6 +538,10 @@ function collectExtras(){
 }
 
 async function submitOrder(){
+  if(Date.now() - lastSubmit < 15000){
+    showToast('⚠ Please wait a moment before submitting again.');
+    return;
+  }
   if(!validateAll()){document.querySelector('.fg.err')?.scrollIntoView({behavior:'smooth',block:'center'});return}
   if(!window.__fbReady){showToast('⚠ Connection not ready. Please wait a moment.');return}
   const btn=document.getElementById('submit-btn');
@@ -550,15 +568,15 @@ async function submitOrder(){
     const ft=`${hr>12?hr-12:hr||12}:${m} ${hr>=12?'PM':'AM'}`;
     document.getElementById('m-oid').textContent=currentOid;
     document.getElementById('m-details').innerHTML=`
-      <div class="mrow"><span>Customer</span><span>${name}</span></div>
-      <div class="mrow"><span>Phone</span><span>${phone}</span></div>
-      <div class="mrow"><span>Event</span><span>${event}</span></div>
-      <div class="mrow"><span>Guests</span><span>${guests}</span></div>
-      <div class="mrow"><span>Package</span><span>${menu}</span></div>
-      <div class="mrow"><span>Date</span><span>${fd}</span></div>
-      <div class="mrow"><span>Time</span><span>${ft}</span></div>
-      <div class="mrow"><span>Venue</span><span>${venue.slice(0,45)}${venue.length>45?'…':''}</span></div>
-      ${extras.length?`<div class="mrow"><span>Extras</span><span>${extras.length} add-on(s)</span></div>`:''}`;
+      <div class="mrow"><span>Customer</span><span>${safe(name)}</span></div>
+      <div class="mrow"><span>Phone</span><span>${safe(phone)}</span></div>
+      <div class="mrow"><span>Event</span><span>${safe(event)}</span></div>
+      <div class="mrow"><span>Guests</span><span>${safe(guests)}</span></div>
+      <div class="mrow"><span>Package</span><span>${safe(menu)}</span></div>
+      <div class="mrow"><span>Date</span><span>${safe(fd)}</span></div>
+      <div class="mrow"><span>Time</span><span>${safe(ft)}</span></div>
+      <div class="mrow"><span>Venue</span><span>${safe(venue.slice(0,45))}${venue.length>45?'…':''}</span></div>
+      ${extras.length?`<div class="mrow"><span>Extras</span><span>${safe(String(extras.length))} add-on(s)</span></div>`:''}`;
     document.getElementById('success-modal').classList.add('show');
   }catch(e){console.error(e);showToast('⚠ Failed to submit. Please check your connection and try again.');}
   finally{btn.classList.remove('loading');btn.disabled=false;}
