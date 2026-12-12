@@ -8,8 +8,8 @@ const app = initializeApp({
   messagingSenderId:"719274841723",
   appId:"1:719274841723:web:265b217ab0274314c8f4de"
 });
-initializeAppCheck(app, {
+const appCheck = initializeAppCheck(app, {
   provider: new ReCaptchaV3Provider('6Lc7QhktAAAAAE6V_dl9ToHwd8tyPX44h3-9YeXK'),
   isTokenAutoRefreshEnabled: true
 });
-export { app };
+export { app, appCheck };

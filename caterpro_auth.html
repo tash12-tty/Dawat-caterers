@@ -205,6 +205,8 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
     <button class="btn btn-gold">Sign in</button>
   </form>
   <div role="status" id="login-status">Connecting to Firebase…</div>
+  <button class="btn btn-ghost" id="retry-access" hidden>Retry connection</button>
+  <button class="btn btn-ghost" id="switch-account" hidden>Sign out</button>
 </div>
 
 <!-- APP -->
@@ -376,12 +378,13 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
 
 <!-- FIREBASE SDK -->
 <script type="module">
-import { app } from './firebase-client.js';
+import { app, appCheck } from './firebase-client.js?v=2';
+import { getToken } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { initializeFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 
-const db = getFirestore(app);
+const db = initializeFirestore(app, {experimentalForceLongPolling: true});
 
 window.__db  = db;
 window.__col = collection;
@@ -396,19 +399,35 @@ const gate = document.getElementById('loading-overlay');
 const dashboard = document.getElementById('app');
 const form = document.getElementById('owner-login');
 const message = document.getElementById('login-status');
+const retry = document.getElementById('retry-access');
+const switchAccount = document.getElementById('switch-account');
+const submit = form.querySelector('button');
+submit.disabled = true;
 form.onsubmit = async event => {
   event.preventDefault();
+  if (submit.disabled) return;
+  submit.disabled = true;
+  message.textContent = 'Signing in…';
   try {
     await signInWithEmailAndPassword(auth, form.querySelector('[type=email]').value.trim(), form.querySelector('[type=password]').value);
     form.reset();
-  } catch {
-    message.textContent = 'Sign-in failed. Check your credentials and connection.';
+  } catch (error) {
+    submit.disabled = false;
+    message.textContent = error.code === 'auth/network-request-failed'
+      ? 'Cannot reach Firebase Authentication. Check your connection.'
+      : 'Sign-in failed. Check your email and password. (' + error.code + ')';
   }
 };
 document.getElementById('logout').onclick = () => signOut(auth);
 let unsubscribe = () => {};
-let accessError = '';
-onAuthStateChanged(auth, async user => {
+let attempt = 0;
+let timer;
+switchAccount.onclick = () => signOut(auth);
+retry.onclick = () => connect(auth.currentUser);
+onAuthStateChanged(auth, connect);
+async function connect(user) {
+  const current = ++attempt;
+  clearTimeout(timer);
   unsubscribe();
   window.__orders = [];
   window.__renderAll();
@@ -416,23 +435,41 @@ onAuthStateChanged(auth, async user => {
   dashboard.hidden = true;
   gate.hidden = false;
   form.hidden = !!user;
-  message.textContent = user ? 'Checking owner access…' : accessError || 'Sign in with your owner account.';
-  accessError = '';
-  if (!user) return;
+  retry.hidden = true;
+  switchAccount.hidden = !user;
+  submit.disabled = true;
+  message.textContent = 'Verifying this browser with Firebase App Check…';
+  timer = setTimeout(() => {
+    message.textContent = 'Browser verification is taking too long. Check that reCAPTCHA can load on this site.';
+    retry.hidden = false;
+  }, 15000);
   try {
-    const {getDocFromServer} = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
-    const membership = await getDocFromServer(doc(db, 'owners', user.uid));
-    if (user !== auth.currentUser) return;
-    if (!membership.exists()) throw new Error('Owner account required');
-  } catch {
-    if (user !== auth.currentUser) return;
-    accessError = 'Could not verify owner access. Check the account, project settings and connection.';
-    await signOut(auth);
+    await getToken(appCheck);
+  } catch (error) {
+    if (current !== attempt) return;
+    clearTimeout(timer);
+    message.textContent = 'Firebase App Check could not verify this browser. (' + (error.code || 'reCAPTCHA unavailable') + ')';
+    retry.hidden = false;
     return;
   }
+  if (current !== attempt || user !== auth.currentUser) return;
+  clearTimeout(timer);
+  retry.hidden = true;
+  if (!user) {
+    submit.disabled = false;
+    message.textContent = 'Browser verified. Sign in with your owner account.';
+    return;
+  }
+  message.textContent = 'Checking access to orders…';
+  timer = setTimeout(() => {
+    message.textContent = 'Signed in. Waiting for a connection to Firestore…';
+    retry.hidden = false;
+  }, 15000);
+  // Only a server-confirmed snapshot can open the dashboard. Firestore checks owner membership.
   let first = true;
   unsubscribe = onSnapshot(collection(db, 'orders'), {includeMetadataChanges:true}, snapshot => {
-    if (user !== auth.currentUser || (first && snapshot.metadata.fromCache)) return;
+    if (current !== attempt || user !== auth.currentUser || (first && snapshot.metadata.fromCache)) return;
+    clearTimeout(timer);
     const previous = new Map(window.__orders.map(o => [o.__fireId, o]));
     window.__orders = snapshot.docs.map(record => {
       const data = record.data();
@@ -445,13 +482,20 @@ onAuthStateChanged(auth, async user => {
     gate.hidden = true;
     document.getElementById('sync-status').textContent = snapshot.metadata.fromCache ? 'Offline · cached orders' : 'Live';
     window.__renderAll();
-  }, async error => {
-    if (user !== auth.currentUser) return;
+  }, error => {
+    if (current !== attempt || user !== auth.currentUser) return;
+    clearTimeout(timer);
     dashboard.hidden = true;
-    accessError = error.code === 'permission-denied' ? 'This account cannot access orders. Check owner access and App Check.' : 'Could not load orders. Check your connection and sign in again.';
-    await signOut(auth);
+    gate.hidden = false;
+    retry.hidden = false;
+    window.__orders = [];
+    closeModal();
+    window.__renderAll();
+    message.textContent = error.code === 'permission-denied'
+      ? 'Signed in, but Firestore denied access to orders. Verify the owner account.'
+      : 'Could not load orders. (' + error.code + ')';
   });
-});
+}
 </script>
 
 <script>
