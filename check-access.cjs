@@ -14,7 +14,12 @@ const user = {getIdToken: async force => assert.equal(force, true)};
 let connect, listener, timeout, authError, appError;
 const noop = () => {};
 const context = {
-  document: {getElementById: element}, window: {__renderAll: noop},
+  document: {getElementById: element, querySelectorAll: () => []}, window: {__renderAll: noop},
+  browserSessionPersistence: 'session',
+  async setPersistence(instance, mode) {
+    assert.equal(instance, auth);
+    assert.equal(mode, 'session');
+  },
   setTimeout(fn) { timeout = fn; }, clearTimeout() { timeout = null; },
   closeModal: noop, showToast: noop, app: {}, appCheck: {}, getAuth: () => auth,
   initializeFirestore: noop, doc: noop, collection: noop, addDoc: noop,
@@ -33,6 +38,7 @@ const snapshot = (fromCache, ids) => ({
   metadata: {fromCache}, docs: ids.map(id => ({id, data: () => ({customerName: 'Test'})}))
 });
 async function run() {
+  await Promise.resolve();
   await connect(null);
   assert.equal(element('button').disabled, false);
   for (authError of ['auth/invalid-credential','auth/network-request-failed','auth/user-disabled',

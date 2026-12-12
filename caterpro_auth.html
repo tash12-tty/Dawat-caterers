@@ -198,11 +198,11 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loading-overlay">
-  <form id="owner-login" class="settings-card">
+  <form id="owner-login" class="settings-card" method="post">
     <h2>Owner sign-in</h2>
     <label>Email <input id="owner-email" type="email" autocomplete="username" required></label>
     <label>Password <input id="owner-password" type="password" autocomplete="current-password" required></label>
-    <button class="btn btn-gold">Sign in</button>
+    <button class="btn btn-gold" disabled>Sign in</button>
   </form>
   <div role="status" id="login-status">Connecting to Firebase…</div>
   <button class="btn btn-ghost" id="retry-access" hidden>Retry connection</button>
@@ -219,8 +219,8 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
       <div class="topbar-date" id="topbar-date"></div>
       <span id="sync-status" role="status"></span>
       <button class="btn btn-ghost btn-sm" id="logout">Sign out</button>
-      <button class="btn btn-ghost btn-sm" onclick="openModal()">+ New Order</button>
-      <button class="btn btn-ai btn-sm" onclick="aiPrioritizeAll()">✦ Prioritize All</button>
+      <button class="btn btn-ghost btn-sm" data-action="new">+ New Order</button>
+      <button class="btn btn-ai btn-sm" data-action="prioritize">✦ Prioritize All</button>
     </div>
   </div>
 
@@ -229,16 +229,16 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
     <!-- SIDEBAR -->
     <nav class="sidebar">
       <div class="nav-sec">Menu</div>
-      <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon">📊</span> Dashboard</div>
-      <div class="nav-item" onclick="showPage('orders',this)"><span class="nav-icon">📋</span> All Orders <span class="nav-badge" id="nav-badge">0</span></div>
-      <div class="nav-item" onclick="showPage('calendar',this)"><span class="nav-icon">📅</span> Calendar</div>
-      <div class="nav-item" onclick="showPage('settings',this)"><span class="nav-icon">⚙️</span> Settings</div>
+      <div class="nav-item active" data-page="dashboard"><span class="nav-icon">📊</span> Dashboard</div>
+      <div class="nav-item" data-page="orders"><span class="nav-icon">📋</span> All Orders <span class="nav-badge" id="nav-badge">0</span></div>
+      <div class="nav-item" data-page="calendar"><span class="nav-icon">📅</span> Calendar</div>
+      <div class="nav-item" data-page="settings"><span class="nav-icon">⚙️</span> Settings</div>
       <div class="sidebar-div"></div>
       <div class="nav-sec">Quick Filter</div>
-      <div class="nav-item" onclick="qFilter('critical')"><span class="nav-icon">🔴</span> Critical</div>
-      <div class="nav-item" onclick="qFilter('today')"><span class="nav-icon">⚡</span> Due Today</div>
-      <div class="nav-item" onclick="qFilter('wedding')"><span class="nav-icon">💍</span> Weddings</div>
-      <div class="nav-item" onclick="qFilter('new')"><span class="nav-icon">🆕</span> New Orders</div>
+      <div class="nav-item" data-quick="critical"><span class="nav-icon">🔴</span> Critical</div>
+      <div class="nav-item" data-quick="today"><span class="nav-icon">⚡</span> Due Today</div>
+      <div class="nav-item" data-quick="wedding"><span class="nav-icon">💍</span> Weddings</div>
+      <div class="nav-item" data-quick="new"><span class="nav-icon">🆕</span> New Orders</div>
     </nav>
 
     <!-- MAIN CONTENT -->
@@ -248,7 +248,7 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
       <div class="page active" id="page-dashboard">
         <div class="sec-hdr">
           <div><div class="sec-title">Good day 👋 Your overview</div><div class="sec-sub" id="dash-date"></div></div>
-          <button class="btn btn-gold" onclick="openModal()">+ Add Order</button>
+          <button class="btn btn-gold" data-action="new">+ Add Order</button>
         </div>
         <div class="reminder-bar" id="reminder-bar">
           <div class="rb-title">⚠️ Upcoming Events — Action Required</div>
@@ -270,22 +270,22 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
       <div class="page" id="page-orders">
         <div class="sec-hdr">
           <div><div class="sec-title">All Orders</div><div class="sec-sub">Live from Dawat Caterers website + manual entries</div></div>
-          <button class="btn btn-gold" onclick="openModal()">+ New Order</button>
+          <button class="btn btn-gold" data-action="new">+ New Order</button>
         </div>
         <div class="search-box">
           <span style="font-size:14px;color:var(--text3)">🔍</span>
-          <input type="text" id="search-input" placeholder="Search by name, order ID, event type, phone…" oninput="renderOrders()">
+          <input type="text" id="search-input" placeholder="Search by name, order ID, event type, phone…" >
         </div>
         <div class="filter-row">
-          <div class="fchip active" onclick="setChip('all',this)">All</div>
-          <div class="fchip" onclick="setChip('pending',this)">Pending</div>
-          <div class="fchip" onclick="setChip('confirmed',this)">Confirmed</div>
-          <div class="fchip" onclick="setChip('delivered',this)">Delivered</div>
-          <div class="fchip" onclick="setChip('critical',this)">🔴 Critical</div>
-          <div class="fchip" onclick="setChip('high',this)">🟠 High</div>
-          <div class="fchip" onclick="setChip('wedding',this)">💍 Wedding</div>
-          <div class="fchip" onclick="setChip('corporate',this)">🏢 Corporate</div>
-          <div class="fchip" onclick="setChip('new',this)">🆕 New</div>
+          <div class="fchip active" data-filter="all">All</div>
+          <div class="fchip" data-filter="pending">Pending</div>
+          <div class="fchip" data-filter="confirmed">Confirmed</div>
+          <div class="fchip" data-filter="delivered">Delivered</div>
+          <div class="fchip" data-filter="critical">🔴 Critical</div>
+          <div class="fchip" data-filter="high">🟠 High</div>
+          <div class="fchip" data-filter="wedding">💍 Wedding</div>
+          <div class="fchip" data-filter="corporate">🏢 Corporate</div>
+          <div class="fchip" data-filter="new">🆕 New</div>
         </div>
         <div class="orders-list" id="orders-list"></div>
       </div>
@@ -294,9 +294,9 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
       <div class="page" id="page-calendar">
         <div class="sec-hdr"><div class="sec-title">Calendar View</div></div>
         <div class="cal-nav">
-          <button class="btn btn-ghost btn-sm" onclick="changeMonth(-1)">← Prev</button>
+          <button class="btn btn-ghost btn-sm" data-action="prev">← Prev</button>
           <div class="cal-month-title" id="cal-title"></div>
-          <button class="btn btn-ghost btn-sm" onclick="changeMonth(1)">Next →</button>
+          <button class="btn btn-ghost btn-sm" data-action="next">Next →</button>
         </div>
         <div class="cal-grid7" id="cal-hdr"></div>
         <div style="height:6px"></div>
@@ -313,7 +313,7 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
         <div class="settings-card">
           <h3>Order prioritization</h3>
           <p style="font-size:13px;color:var(--text3);line-height:1.7;margin-bottom:1rem">Use <strong style="color:var(--gold)">✦ Rate</strong> on any order card to rate a single order, or use <strong style="color:var(--gold)">✦ Prioritize All</strong> in the topbar to rate every active order at once. Priorities are saved back to Firebase instantly.</p>
-          <button class="btn btn-ai" onclick="aiPrioritizeAll()">✦ Prioritize All Orders Now</button>
+          <button class="btn btn-ai" data-action="prioritize">✦ Prioritize All Orders Now</button>
         </div>
         <div class="settings-card" style="border-color:var(--red-border)">
           <h3 style="color:var(--red)">⚠ Danger Zone</h3>
@@ -326,11 +326,11 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
 </div><!-- /app -->
 
 <!-- ADD / EDIT ORDER MODAL -->
-<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+<div class="modal-bg" id="modal" data-action="backdrop">
   <div class="modal">
     <div class="modal-head">
       <div class="modal-title" id="modal-title">New Order</div>
-      <button class="modal-x" onclick="closeModal()">✕</button>
+      <button class="modal-x" data-action="close">✕</button>
     </div>
     <div class="modal-body">
       <div class="mfgrid">
@@ -368,8 +368,8 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
       </div>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
-      <button class="btn btn-gold" onclick="saveOrder()">💾 Save Order</button>
+      <button class="btn btn-ghost" data-action="close">Cancel</button>
+      <button class="btn btn-gold" data-action="save">💾 Save Order</button>
     </div>
   </div>
 </div>
@@ -380,7 +380,7 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
 <script type="module">
 import { app, appCheck } from './firebase-client.js?v=2';
 import { getToken } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getAuth, setPersistence, browserSessionPersistence, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { initializeFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 
@@ -416,12 +416,12 @@ form.onsubmit = async event => {
     const reasons = {
       'auth/network-request-failed': 'Cannot reach Firebase Authentication. Check your connection.',
       'auth/too-many-requests': 'Too many sign-in attempts. Wait a few minutes before trying again.',
-      'auth/user-disabled': 'This account is disabled. Contact the project administrator.',
+      'auth/user-disabled': 'Check your email and password and try again.',
       'auth/operation-not-allowed': 'Email sign-in is disabled in Firebase Authentication.',
       'auth/invalid-credential': 'Check your email and password and try again.',
       'auth/invalid-email': 'Enter a valid email address.'
     };
-    message.textContent = reasons[error.code] || 'Sign-in failed. (' + (error.code || 'unknown error') + ')';
+    message.textContent = reasons[error.code] || 'Sign-in failed. Check your details and try again.';
   }
 };
 document.getElementById('logout').onclick = () => signOut(auth);
@@ -430,14 +430,25 @@ let attempt = 0;
 let timer;
 switchAccount.onclick = () => signOut(auth);
 retry.onclick = () => connect(auth.currentUser, true);
-onAuthStateChanged(auth, connect);
+setPersistence(auth, browserSessionPersistence).then(() => {
+  onAuthStateChanged(auth, connect);
+}).catch(() => {
+  message.textContent = 'Session storage is unavailable. Allow storage for this site and reload.';
+  retry.hidden = false;
+  retry.onclick = () => location.reload();
+});
+function clearPrivateViews() {
+  window.__orders = [];
+  closeModal();
+  document.querySelectorAll('#modal input, #modal textarea, #search-input').forEach(field => field.value = '');
+  for (const id of ['reminder-list','cal-body','toast']) document.getElementById(id).textContent = '';
+  window.__renderAll();
+}
 async function connect(user, refresh = false) {
   const current = ++attempt;
   clearTimeout(timer);
   unsubscribe();
-  window.__orders = [];
-  window.__renderAll();
-  closeModal();
+  clearPrivateViews();
   dashboard.hidden = true;
   gate.hidden = false;
   form.hidden = !!user;
@@ -509,9 +520,7 @@ async function connect(user, refresh = false) {
     dashboard.hidden = true;
     gate.hidden = false;
     retry.hidden = false;
-    window.__orders = [];
-    closeModal();
-    window.__renderAll();
+    clearPrivateViews();
     const reasons = {
       'permission-denied': 'Order access denied. Check the signed-in account. If it was recreated, the administrator must update its owner record to match the new Firebase UID.',
       'unauthenticated': 'Your session expired. Retry to refresh it or sign in again.',
@@ -591,7 +600,7 @@ function qFilter(f){
   currentFilter=f;
   showPage('orders',document.querySelectorAll('.nav-item')[1]);
   document.querySelectorAll('.fchip').forEach(c=>c.classList.remove('active'));
-  const chip=[...document.querySelectorAll('.fchip')].find(c=>c.getAttribute('onclick')?.includes(`'${f}'`));
+  const chip=[...document.querySelectorAll('.fchip')].find(c=>c.dataset.filter === f);
   if(chip)chip.classList.add('active');
 }
 function setChip(f,el){
@@ -659,7 +668,7 @@ async function saveOrder(){
     const updated = !!editingId;
     closeModal();
     showToast(updated?'✅ Order updated!':'✅ Order added!',false);
-  }catch(e){console.error(e);showToast('⚠ Failed to save. Check your connection.')}
+  }catch(e){showToast('⚠ Failed to save. Check your connection.')}
 }
 
 async function deleteOrder(fireId){
@@ -699,10 +708,10 @@ function filteredOrders(){
   let list=[...(window.__orders||[])];
   const q=(document.getElementById('search-input')?.value||'').toLowerCase();
   if(q)list=list.filter(o=>{
-    return(o.customerName||o.name||'').toLowerCase().includes(q)||
-           (o.orderId||o.id||'').toLowerCase().includes(q)||
-           (o.eventType||o.event_type||'').toLowerCase().includes(q)||
-           (o.phone||'').toLowerCase().includes(q);
+    returnString(o.customerName||o.name||'').toLowerCase().includes(q)||
+           String(o.orderId||o.id||'').toLowerCase().includes(q)||
+           String(o.eventType||o.event_type||'').toLowerCase().includes(q)||
+           String(o.phone||'').toLowerCase().includes(q);
   });
   switch(currentFilter){
     case'critical': list=list.filter(o=>o.priority==='Critical');break;
@@ -711,8 +720,8 @@ function filteredOrders(){
     case'confirmed':list=list.filter(o=>o.status==='Confirmed');break;
     case'delivered':list=list.filter(o=>o.status==='Delivered');break;
     case'today':    list=list.filter(o=>daysUntil(o.date||o.event_date)===0);break;
-    case'wedding':  list=list.filter(o=>(o.eventType||o.event_type||'').toLowerCase().includes('wedding'));break;
-    case'corporate':list=list.filter(o=>(o.eventType||o.event_type||'').toLowerCase().includes('corporate'));break;
+    case'wedding':  list=list.filter(o=>String(o.eventType||o.event_type||'').toLowerCase().includes('wedding'));break;
+    case'corporate':list=list.filter(o=>String(o.eventType||o.event_type||'').toLowerCase().includes('corporate'));break;
     case'new':      list=list.filter(o=>o.__isNew);break;
   }
   return sortedOrders(list);
@@ -735,7 +744,7 @@ function orderCardHTML(o,expanded=false){
   const notes=o.notes||'';
 
   return`<div class="ocard ${pClass(o.priority)}" data-order="${fid}">
-    <div class="ocard-head" onclick="toggleOCard(this,decodeURIComponent('${fid}'))">
+    <div class="ocard-head" data-action="expand">
       <div class="oid">${escapeHtml(oid)}</div>
       <div class="oname">${escapeHtml(name)}${o.__isNew?' <span class="new-badge">NEW</span>':''}</div>
       ${evBadge(ev)}
@@ -756,21 +765,24 @@ function orderCardHTML(o,expanded=false){
       </div>
       ${o.aiReason?`<div class="ai-box"><span>✦</span><div><strong>Priority Reason</strong>${escapeHtml(o.aiReason)}</div></div>`:''}
       <div class="card-actions">
-        <button class="btn btn-ghost btn-sm" onclick="openModal(decodeURIComponent('${fid}'))">✏️ Edit</button>
-        <select class="btn btn-ghost btn-sm" style="padding:5px 8px;cursor:pointer" onchange="updateStatus(decodeURIComponent('${fid}'),this.value)">
+        <button class="btn btn-ghost btn-sm" data-action="edit">✏️ Edit</button>
+        <select class="btn btn-ghost btn-sm" style="padding:5px 8px;cursor:pointer" data-status>
           <option value="">Change Status…</option>
           <option value="Pending">Pending</option>
           <option value="Confirmed">Confirmed</option>
           <option value="Delivered">Delivered</option>
           <option value="Cancelled">Cancelled</option>
         </select>
-        <button class="btn btn-ai btn-sm" onclick="aiRateSingle(decodeURIComponent('${fid}'))">✦ Rate</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteOrder(decodeURIComponent('${fid}'))">🗑 Delete</button>
+        <button class="btn btn-ai btn-sm" data-action="rate">✦ Rate</button>
+        <button class="btn btn-danger btn-sm" data-action="delete">🗑 Delete</button>
       </div>
     </div>
   </div>`;
 }
 
+function cardId(control) {
+  return decodeURIComponent(control.closest('[data-order]').dataset.order);
+}
 function toggleOCard(header, fid) {
   header.nextElementSibling.classList.toggle('open');
   const order = window.__orders.find(o => o.__fireId === fid);
@@ -787,7 +799,7 @@ function renderOrders(){
   const list=filteredOrders();
   const el=document.getElementById('orders-list');
   if(!list.length){
-    el.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><p>${window.__orders?.length?'No orders match this filter.':'Waiting for orders from the customer website…'}</p><button class="btn btn-gold" onclick="openModal()">+ Add Manual Order</button></div>`;
+    el.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><p>${window.__orders?.length?'No orders match this filter.':'Waiting for orders from the customer website…'}</p><button class="btn btn-gold" data-action="new">+ Add Manual Order</button></div>`;
     return;
   }
   el.innerHTML=list.map(o=>orderCardHTML(o)).join('');
@@ -815,7 +827,7 @@ function renderDashboard(){
 
   const top5=sortedOrders(active).slice(0,5);
   const pl=document.getElementById('priority-list');
-  pl.innerHTML=top5.length?top5.map(o=>orderCardHTML(o)).join(''):`<div class="empty-state"><div class="empty-icon">🍽</div><p>No active orders yet.<br>Orders from customers will appear here automatically.</p><button class="btn btn-gold" onclick="openModal()">+ Add Manual Order</button></div>`;
+  pl.innerHTML=top5.length?top5.map(o=>orderCardHTML(o)).join(''):`<div class="empty-state"><div class="empty-icon">🍽</div><p>No active orders yet.<br>Orders from customers will appear here automatically.</p><button class="btn btn-gold" data-action="new">+ Add Manual Order</button></div>`;
 
   updateBadge();
 }
@@ -845,7 +857,7 @@ function renderCalendar(){
     const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const dayOrders=(window.__orders||[]).filter(o=>(o.date||o.event_date)===ds);
     const isToday=d===TODAY.getDate()&&calMonth===TODAY.getMonth()&&calYear===TODAY.getFullYear();
-    html+=`<div class="cal-cell ${isToday?'today':''}"><div class="cal-num">${d}</div>${dayOrders.map(o=>{const cls={'Wedding':'ev-wedding','Birthday Party':'ev-birthday','Corporate Event':'ev-corporate'}[o.eventType||o.event_type]||'ev-other';return`<div class="cal-ev ${cls}" title="${escapeHtml(o.customerName||o.name)} — ${escapeHtml(o.time||'')}">${escapeHtml((o.customerName||o.name||'').split(' ')[0])}</div>`;}).join('')}</div>`;
+    html+=`<div class="cal-cell ${isToday?'today':''}"><div class="cal-num">${d}</div>${dayOrders.map(o=>{const cls={'Wedding':'ev-wedding','Birthday Party':'ev-birthday','Corporate Event':'ev-corporate'}[o.eventType||o.event_type]||'ev-other';return`<div class="cal-ev ${cls}" title="${escapeHtml(o.customerName||o.name)} — ${escapeHtml(o.time||'')}">${escapeHtml(String(o.customerName||o.name||'').split(' ')[0])}</div>`;}).join('')}</div>`;
   }
   document.getElementById('cal-body').innerHTML=html;
 }
@@ -878,6 +890,33 @@ async function aiPrioritizeAll() {
     showToast('Priorities saved for ' + active.length + ' active orders.', false);
   } catch { showToast('Could not finish saving priorities. Retry to finish.'); }
 }
+
+document.getElementById('search-input').addEventListener('input', renderOrders);
+document.addEventListener('change', event => {
+  const field = event.target;
+  if (field.matches('[data-status]')) updateStatus(cardId(field), field.value);
+});
+document.addEventListener('click', event => {
+  const control = event.target.closest('[data-action],[data-page],[data-quick],[data-filter]');
+  if (!control) return;
+  const {action, page, quick, filter} = control.dataset;
+  if (page) return showPage(page, control);
+  if (quick) return qFilter(quick);
+  if (filter) return setChip(filter, control);
+  switch (action) {
+    case 'new': return openModal();
+    case 'prioritize': return aiPrioritizeAll();
+    case 'prev': return changeMonth(-1);
+    case 'next': return changeMonth(1);
+    case 'backdrop': if (event.target === control) closeModal(); return;
+    case 'close': return closeModal();
+    case 'save': return saveOrder();
+    case 'expand': return toggleOCard(control, cardId(control));
+    case 'edit': return openModal(cardId(control));
+    case 'rate': return aiRateSingle(cardId(control));
+    case 'delete': return deleteOrder(cardId(control));
+  }
+});
 </script>
 </body>
 </html>

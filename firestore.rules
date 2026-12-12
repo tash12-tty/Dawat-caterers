@@ -2,7 +2,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function owner() {
-      return request.auth != null && exists(/databases/$(database)/documents/owners/$(request.auth.uid));
+      return request.auth != null
+        && exists(/databases/$(database)/documents/owners/$(request.auth.uid))
+        && get(/databases/$(database)/documents/owners/$(request.auth.uid)).data.role == 'owner';
     }
     function textBetween(v, low, high) {
       return v is string && v.size() >= low && v.size() <= high;
@@ -32,7 +34,7 @@ service cloud.firestore {
       allow get: if request.auth != null && request.auth.uid == uid;
     }
     match /orders/{id} {
-      allow create: if owner() || customerOrder();
+      allow create: if customerOrder() || owner();
       allow read, update, delete: if owner();
     }
   }

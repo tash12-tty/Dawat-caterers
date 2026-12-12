@@ -211,15 +211,15 @@ footer{background:var(--brown2);padding:3rem;text-align:center}
     <a href="#why-us">About</a>
     <a href="#order-section" class="nav-cta">Place Order</a>
   </div>
-  <button class="nav-ham" id="nav-ham" onclick="toggleMob()">
+  <button class="nav-ham" id="nav-ham" >
     <span></span><span></span><span></span>
   </button>
 </nav>
 <div class="mob-menu" id="mob-menu">
-  <a href="#home" onclick="closeMob()">Home</a>
-  <a href="#menu" onclick="closeMob()">Menu</a>
-  <a href="#why-us" onclick="closeMob()">About</a>
-  <a href="#order-section" onclick="closeMob()">Place Order</a>
+  <a href="#home" >Home</a>
+  <a href="#menu" >Menu</a>
+  <a href="#why-us" >About</a>
+  <a href="#order-section" >Place Order</a>
 </div>
 
 <section class="hero" id="home">
@@ -251,30 +251,30 @@ footer{background:var(--brown2);padding:3rem;text-align:center}
     </div>
     <div class="menu-grid">
 
-      <div class="mcard" id="mc-main" onclick="toggleCard('main')">
+      <div class="mcard" id="mc-main" data-card="main">
         <div class="mcard-top"><div class="mcard-bg bg-main"></div><div class="mcard-emoji">🍛</div>
           <div class="mcard-htxt"><div class="mcard-badge">Included in All Packages</div><div class="mcard-title">Main Course</div><div class="mcard-sub">The heart of every Dawat spread</div></div>
         </div>
         <div class="mcard-body">
           <div class="mcard-chips"><span class="chip">Biryani</span><span class="chip">Chutney</span><span class="chip">Kheer</span><span class="chip">Water ✦ Free</span></div>
-          <div class="mcard-foot"><span>Click to see full details</span><button class="expand-btn" onclick="event.stopPropagation()">↓</button></div>
+          <div class="mcard-foot"><span>Click to see full details</span><button class="expand-btn" >↓</button></div>
         </div>
         <div class="mcard-expand"><div class="mcard-expand-inner">
           <div class="mitem"><span class="mitem-icon">🍚</span><div><div class="mitem-name">Signature Dum Biryani</div><div class="mitem-desc">Slow-cooked basmati layered with aromatic spices. Chicken, Mutton or Veg.</div><div class="mitem-qty">5 kg per 50 guests (scalable)</div></div></div>
           <div class="mitem"><span class="mitem-icon">🥣</span><div><div class="mitem-name">Assorted Chutneys</div><div class="mitem-desc">Mint chutney, tamarind chutney, and onion raita — served fresh.</div><div class="mitem-qty">Full portions for all guests</div></div></div>
           <div class="mitem"><span class="mitem-icon">🍮</span><div><div class="mitem-name">Shahi Kheer</div><div class="mitem-desc">Creamy rice pudding with pistachios, saffron and rose water.</div><div class="mitem-qty">Served per guest</div></div></div>
           <div class="mitem"><span class="mitem-icon">💧</span><div><div class="mitem-name">Mineral Water Bottles</div><div class="mitem-desc">1L sealed mineral water per guest, chilled and served at table.</div><div class="mitem-qty"><span class="free-tag">COMPLIMENTARY</span></div></div></div>
-          <button class="mcard-obtn obtn-main" onclick="event.stopPropagation();selectMenu('Main Course','🍛')">✦ Place Order — Main Course</button>
+          <button class="mcard-obtn obtn-main" data-package="Main Course" data-icon="🍛">✦ Place Order — Main Course</button>
         </div></div>
       </div>
 
-      <div class="mcard" id="mc-gravy" onclick="toggleCard('gravy')">
+      <div class="mcard" id="mc-gravy" data-card="gravy">
         <div class="mcard-top"><div class="mcard-bg bg-gravy"></div><div class="mcard-emoji">🍲</div>
           <div class="mcard-htxt"><div class="mcard-badge">Rich & Flavourful</div><div class="mcard-title">Gravies</div><div class="mcard-sub">Bold curries for every palate</div></div>
         </div>
         <div class="mcard-body">
           <div class="mcard-chips"><span class="chip">Butter Chicken</span><span class="chip">Chilli Chicken</span><span class="chip">Dal Makhani</span><span class="chip">+more</span></div>
-          <div class="mcard-foot"><span>Click to see full details</span><button class="expand-btn" onclick="event.stopPropagation()">↓</button></div>
+          <div class="mcard-foot"><span>Click to see full details</span><button class="expand-btn" >↓</button></div>
         </div>
         <div class="mcard-expand"><div class="mcard-expand-inner">
           <div class="mitem"><span class="mitem-icon">🧈</span><div><div class="mitem-name">Murgh Makhani</div><div class="mitem-desc">Velvety tomato-cream sauce with tender chicken and fenugreek.</div><div class="mitem-qty">3 kg per 50 guests</div></div></div>
@@ -282,41 +282,41 @@ footer{background:var(--brown2);padding:3rem;text-align:center}
           <div class="mitem"><span class="mitem-icon">🫘</span><div><div class="mitem-name">Dal Makhani</div><div class="mitem-desc">Slow-cooked black lentils in rich butter and cream.</div><div class="mitem-qty">4 kg per 50 guests</div></div></div>
           <div class="mitem"><span class="mitem-icon">🍅</span><div><div class="mitem-name">Paneer Tikka Masala</div><div class="mitem-desc">Grilled cottage cheese in smoky, spiced tomato gravy.</div><div class="mitem-qty">3 kg per 50 guests</div></div></div>
           <div class="mitem"><span class="mitem-icon">🥩</span><div><div class="mitem-name">Mutton Rogan Josh</div><div class="mitem-desc">Kashmiri slow-braised mutton with whole spices.</div><div class="mitem-qty">3 kg per 50 guests</div></div></div>
-          <button class="mcard-obtn obtn-gravy" onclick="event.stopPropagation();selectMenu('Gravies Package','🍲')">✦ Place Order — Gravies</button>
+          <button class="mcard-obtn obtn-gravy" data-package="Gravies Package" data-icon="🍲">✦ Place Order — Gravies</button>
         </div></div>
       </div>
 
-      <div class="mcard" id="mc-starter" onclick="toggleCard('starter')">
+      <div class="mcard" id="mc-starter" data-card="starter">
         <div class="mcard-top"><div class="mcard-bg bg-starter"></div><div class="mcard-emoji">🍢</div>
           <div class="mcard-htxt"><div class="mcard-badge">Optional Add-on</div><div class="mcard-title">Starters</div><div class="mcard-sub">Set the mood before the feast</div></div>
         </div>
         <div class="mcard-body">
           <div class="mcard-chips"><span class="chip">Seekh Kebab</span><span class="chip">Malai Tikka</span><span class="chip">Fish Fry</span><span class="chip">+more</span></div>
-          <div class="mcard-foot"><span>Click to see full details</span><button class="expand-btn" onclick="event.stopPropagation()">↓</button></div>
+          <div class="mcard-foot"><span>Click to see full details</span><button class="expand-btn" >↓</button></div>
         </div>
         <div class="mcard-expand"><div class="mcard-expand-inner">
           <div class="mitem"><span class="mitem-icon">🥩</span><div><div class="mitem-name">Seekh Kebab</div><div class="mitem-desc">Minced lamb on skewers, grilled in tandoor with fresh herbs.</div><div class="mitem-qty">4 pieces per guest</div></div></div>
           <div class="mitem"><span class="mitem-icon">🐔</span><div><div class="mitem-name">Chicken Malai Tikka</div><div class="mitem-desc">Creamy melt-in-mouth chicken with cheese, cream and mild spices.</div><div class="mitem-qty">4 pieces per guest</div></div></div>
           <div class="mitem"><span class="mitem-icon">🥦</span><div><div class="mitem-name">Crispy Veg Cutlets</div><div class="mitem-desc">Golden potato and vegetable patties — perfect for all ages.</div><div class="mitem-qty">3 pieces per guest</div></div></div>
           <div class="mitem"><span class="mitem-icon">🐟</span><div><div class="mitem-name">Coastal Fish Fry</div><div class="mitem-desc">Fresh fish in turmeric and curry leaves, fried to crispy perfection.</div><div class="mitem-qty">2 pieces per guest</div></div></div>
-          <button class="mcard-obtn obtn-starter" onclick="event.stopPropagation();selectMenu('Starters Package','🍢')">✦ Place Order — Starters</button>
+          <button class="mcard-obtn obtn-starter" data-package="Starters Package" data-icon="🍢">✦ Place Order — Starters</button>
         </div></div>
       </div>
 
-      <div class="mcard" id="mc-dessert" onclick="toggleCard('dessert')">
+      <div class="mcard" id="mc-dessert" data-card="dessert">
         <div class="mcard-top"><div class="mcard-bg bg-dessert"></div><div class="mcard-emoji">🍬</div>
           <div class="mcard-htxt"><div class="mcard-badge">✦ Must Try — Extra Desserts</div><div class="mcard-title">Desserts</div><div class="mcard-sub">End every celebration sweetly</div></div>
         </div>
         <div class="mcard-body">
           <div class="mcard-chips"><span class="chip">Gulab Jamun</span><span class="chip">Rasmalai</span><span class="chip">Halwa</span><span class="chip">+more</span></div>
-          <div class="mcard-foot"><span>Click to see full details</span><button class="expand-btn" onclick="event.stopPropagation()">↓</button></div>
+          <div class="mcard-foot"><span>Click to see full details</span><button class="expand-btn" >↓</button></div>
         </div>
         <div class="mcard-expand"><div class="mcard-expand-inner">
           <div class="mitem"><span class="mitem-icon">🍯</span><div><div class="mitem-name">Gulab Jamun</div><div class="mitem-desc">Spongy milk dumplings soaked in rose and cardamom syrup.</div><div class="mitem-qty">3 pieces per guest</div></div></div>
           <div class="mitem"><span class="mitem-icon">🥛</span><div><div class="mitem-name">Rasmalai</div><div class="mitem-desc">Cottage cheese discs in saffron-infused sweetened milk.</div><div class="mitem-qty">2 pieces per guest</div></div></div>
           <div class="mitem"><span class="mitem-icon">🫓</span><div><div class="mitem-name">Sooji Halwa</div><div class="mitem-desc">Warm semolina pudding in ghee with cashews and cardamom.</div><div class="mitem-qty">Per guest serving</div></div></div>
           <div class="mitem"><span class="mitem-icon">🍨</span><div><div class="mitem-name">Ice Cream Station</div><div class="mitem-desc">Mango, Pista & Strawberry — 2 scoops per guest with toppings.</div><div class="mitem-qty">2 scoops per guest</div></div></div>
-          <button class="mcard-obtn obtn-dessert" onclick="event.stopPropagation();selectMenu('Desserts Package','🍬')">✦ Place Order — Desserts</button>
+          <button class="mcard-obtn obtn-dessert" data-package="Desserts Package" data-icon="🍬">✦ Place Order — Desserts</button>
         </div></div>
       </div>
 
@@ -383,18 +383,18 @@ footer{background:var(--brown2);padding:3rem;text-align:center}
       <div class="extras-box">
         <div class="extras-title">✦ Extras & Add-ons</div>
         <div class="extras-sub">Anything beyond the standard package? Customise below.</div>
-        <div class="xitem"><input type="checkbox" id="ex-rice" onchange="toggleX(this,'xrq')"><label class="xlbl" for="ex-rice">Extra Biryani / Rice</label><div class="xqty" id="xrq"><input type="number" value="1" min="1" max="50" id="xrq-v"><span>kg</span></div></div>
-        <div class="xitem"><input type="checkbox" id="ex-gravy" onchange="toggleX(this,'xgq')"><label class="xlbl" for="ex-gravy">Extra Gravy (specify in notes)</label><div class="xqty" id="xgq"><input type="number" value="1" min="1" max="30" id="xgq-v"><span>kg</span></div></div>
-        <div class="xitem"><input type="checkbox" id="ex-starter" onchange="toggleX(this,'xsq')"><label class="xlbl" for="ex-starter">Extra Starters</label><div class="xqty" id="xsq"><input type="number" value="50" min="10" step="10" id="xsq-v"><span>pieces</span></div></div>
-        <div class="xitem"><input type="checkbox" id="ex-dessert" onchange="toggleX(this,'xdq')"><label class="xlbl" for="ex-dessert">Extra Desserts</label><div class="xqty" id="xdq"><input type="number" value="50" min="10" step="10" id="xdq-v"><span>portions</span></div></div>
-        <div class="xitem"><input type="checkbox" id="ex-water" onchange="toggleX(this,'xwq')"><label class="xlbl" for="ex-water">Extra Water Bottles (1L)</label><div class="xqty" id="xwq"><input type="number" value="24" min="12" step="12" id="xwq-v"><span>bottles</span></div></div>
-        <div class="xitem"><input type="checkbox" id="ex-bread" onchange="toggleX(this,'xbq')"><label class="xlbl" for="ex-bread">Breads (Naan / Roti / Paratha)</label><div class="xqty" id="xbq"><input type="number" value="100" min="50" step="50" id="xbq-v"><span>pieces</span></div></div>
+        <div class="xitem"><input type="checkbox" id="ex-rice" data-quantity="xrq"><label class="xlbl" for="ex-rice">Extra Biryani / Rice</label><div class="xqty" id="xrq"><input type="number" value="1" min="1" max="50" id="xrq-v"><span>kg</span></div></div>
+        <div class="xitem"><input type="checkbox" id="ex-gravy" data-quantity="xgq"><label class="xlbl" for="ex-gravy">Extra Gravy (specify in notes)</label><div class="xqty" id="xgq"><input type="number" value="1" min="1" max="30" id="xgq-v"><span>kg</span></div></div>
+        <div class="xitem"><input type="checkbox" id="ex-starter" data-quantity="xsq"><label class="xlbl" for="ex-starter">Extra Starters</label><div class="xqty" id="xsq"><input type="number" value="50" min="10" step="10" id="xsq-v"><span>pieces</span></div></div>
+        <div class="xitem"><input type="checkbox" id="ex-dessert" data-quantity="xdq"><label class="xlbl" for="ex-dessert">Extra Desserts</label><div class="xqty" id="xdq"><input type="number" value="50" min="10" step="10" id="xdq-v"><span>portions</span></div></div>
+        <div class="xitem"><input type="checkbox" id="ex-water" data-quantity="xwq"><label class="xlbl" for="ex-water">Extra Water Bottles (1L)</label><div class="xqty" id="xwq"><input type="number" value="24" min="12" step="12" id="xwq-v"><span>bottles</span></div></div>
+        <div class="xitem"><input type="checkbox" id="ex-bread" data-quantity="xbq"><label class="xlbl" for="ex-bread">Breads (Naan / Roti / Paratha)</label><div class="xqty" id="xbq"><input type="number" value="100" min="50" step="50" id="xbq-v"><span>pieces</span></div></div>
         <div style="margin-top:1rem"><div class="fg"><label>Special Requests</label><textarea id="f-special" maxlength="2000" placeholder="e.g. Extra Butter Chicken for 50 people, Jain food separately for 10 guests, extra 2kg halwa…"></textarea></div></div>
       </div>
 
       <div class="order-foot">
         <div class="order-note">✦ We'll call to confirm within 24 hours.<br>Minimum order: 50 guests. T&C apply.</div>
-        <button class="submit-btn" id="submit-btn" onclick="submitOrder()">
+        <button class="submit-btn" id="submit-btn" >
           <div class="btn-spinner"></div><span class="btn-txt">✦ Confirm My Order</span>
         </button>
       </div>
@@ -420,7 +420,7 @@ footer{background:var(--brown2);padding:3rem;text-align:center}
     <p class="modal-sub">Thank you for choosing Dawat Caterers. Your order is saved. We'll call you within 24 hours.</p>
     <div class="modal-oid" id="m-oid"></div>
     <div class="modal-details" id="m-details"></div>
-    <button class="modal-close" onclick="closeModal()">✦ Done</button>
+    <button class="modal-close" >✦ Done</button>
   </div>
 </div>
 
@@ -571,7 +571,7 @@ async function submitOrder(){
       <div class="mrow"><span>Venue</span><span>${safe(venue.slice(0,45))}${venue.length>45?'…':''}</span></div>
       ${extras.length?`<div class="mrow"><span>Extras</span><span>${safe(String(extras.length))} add-on(s)</span></div>`:''}`;
     document.getElementById('success-modal').classList.add('show');
-  }catch(e){console.error(e);showToast('⚠ Failed to submit. Please check your connection and try again.');}
+  }catch(e){showToast('⚠ Failed to submit. Please check your connection and try again.');}
   finally{btn.classList.remove('loading');btn.disabled=false;}
 }
 
@@ -590,6 +590,21 @@ function closeModal(){
   document.getElementById('f-oid').value=currentOid;
   window.scrollTo({top:0,behavior:'smooth'});
 }
+
+document.getElementById('nav-ham').addEventListener('click', toggleMob);
+document.querySelectorAll('#mob-menu a').forEach(link => link.addEventListener('click', closeMob));
+document.querySelectorAll('[data-card]').forEach(card => {
+  card.addEventListener('click', event => {
+    const button = event.target.closest('[data-package]');
+    if (button) selectMenu(button.dataset.package, button.dataset.icon);
+    else toggleCard(card.dataset.card);
+  });
+});
+document.querySelectorAll('[data-quantity]').forEach(box => {
+  box.addEventListener('change', () => toggleX(box, box.dataset.quantity));
+});
+document.getElementById('submit-btn').addEventListener('click', submitOrder);
+document.querySelector('.modal-close').addEventListener('click', closeModal);
 </script>
 </body>
 </html>
