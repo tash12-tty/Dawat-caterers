@@ -6,13 +6,13 @@ Based on GitHub main at `92624ab`. The customer page is `index.html`. The privat
 
 1. The booking form checks the required contact and event details, package and selected extras. It assigns a reference the customer can quote on the phone.
 2. Firestore stores one document in `orders` with that reference, name, phone, email, event type, guest count, date, time, venue, menu, extras, special requests, Pending status, priority and creation time. The receipt appears after the write succeeds. Pending means the owner still needs to confirm the booking.
-3. The owner signs in with Firebase Authentication. The dashboard checks whether that account's unique ID has an `owners/{uid}` document. Firestore rules enforce access independently of the page.
+3. The owner signs in with Firebase Authentication. Firestore checks for an `owners/{uid}` document when the dashboard requests orders. Firestore rules enforce access independently of the page.
 4. A Firestore listener on the owner page receives new and changed orders while the page is open. Opening a card shows its details. Editing or confirming updates the same document. Customer orders are retained when editing their source and priority.
 5. The rate buttons use the original time-to-event and guest-count thresholds locally. No external AI account is needed. Read badges are session-local. The customer receipt is a submission acknowledgment. The existing contact workflow is a phone call.
 
 ## Live owner access verified on 12 December 2026
 
-Email/Password sign-in is enabled. The designated account has a document in the owners collection at its Firebase UID. Published Firestore rules allow order management for that membership. In the Rules Playground, reading the same order succeeded for the owner UID and was denied for a signed-out visitor and an unrelated signed-in UID. The customer booking rules in production were preserved. App Check is enforced for Firestore. The local firestore.rules file contains additional proposed booking validation and needs separate testing before deployment. The revised web pages still need a two-browser test on an approved App Check domain.
+Email/Password sign-in is enabled. The designated account has a document in the owners collection at its Firebase UID. Published Firestore rules allow order management for that membership. In the Rules Playground, reading the same order succeeded for the owner UID and was denied for a signed-out visitor and an unrelated signed-in UID. The customer booking rules in production were preserved. App Check is enforced for Firestore. The local firestore.rules file contains additional proposed booking validation and needs separate testing before deployment. The hosted order flow passed a two-tab test on 12 December 2026.
 
 ## Pre-launch work in order
 
@@ -28,11 +28,11 @@ Email/Password sign-in is enabled. The designated account has a document in the 
 
 ## Verification in this workspace
 
-JavaScript syntax was checked for both pages and the shared Firebase module. A synthetic test ran the actual customer submit function with an in-memory write, compared its confirmation ID to the saved record and checked the owner card for contact, event, time, package, venue, extras and special requests. It also checked display of an older order using alternate field names. Live Firebase configuration, rules enforcement, deployed domains and a real two-browser delivery require authenticated project access.
+JavaScript syntax was checked for both pages and the shared Firebase module. A synthetic test ran the actual customer submit function with an in-memory write, compared its confirmation ID to the saved record and checked the owner card for contact, event, time, package, venue, extras and special requests. It also checked display of an older order using alternate field names. Run `node check-access.cjs` to exercise simulated authentication, permission, connectivity and sign-out cases.
 
-## Hosting and current blocker
+## Hosting and access recovery
 
-Both pages are deployed on Firebase Hosting at https://dawat-caterers.web.app/ and https://dawat-caterers.web.app/caterpro_auth.html. The published files were verified against the local release. The public reCAPTCHA key matches the registered site and its allowed domains include dawat-caterers.web.app. Owner sign-in still fails during the membership lookup. The underlying Firebase error has not yet been captured. End-to-end delivery of a test booking remains unverified.
+Both pages are deployed on Firebase Hosting at https://dawat-caterers.web.app/ and https://dawat-caterers.web.app/caterpro_auth.html. The published files were verified against the local release. The public reCAPTCHA key matches the registered site and its allowed domains include dawat-caterers.web.app. The owner document previously pointed to a retired UID. After the membership was moved to the current account UID, the signed-in dashboard opened with Retry connection. A test booking arrived without refresh, including extras and special requests. The owner marked it Cancelled. If an account is recreated, verify the new UID in Authentication and transfer the existing membership to that exact UID. Verify the old UID no longer grants access. Never grant access based only on a typed email address.
 
 To reproduce the hosting release, run these commands from the repository root with Node.js and the Firebase CLI installed. The first command stages only the public website files.
 

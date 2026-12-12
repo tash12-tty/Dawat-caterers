@@ -413,9 +413,15 @@ form.onsubmit = async event => {
     form.reset();
   } catch (error) {
     submit.disabled = false;
-    message.textContent = error.code === 'auth/network-request-failed'
-      ? 'Cannot reach Firebase Authentication. Check your connection.'
-      : 'Sign-in failed. Check your email and password. (' + error.code + ')';
+    const reasons = {
+      'auth/network-request-failed': 'Cannot reach Firebase Authentication. Check your connection.',
+      'auth/too-many-requests': 'Too many sign-in attempts. Wait a few minutes before trying again.',
+      'auth/user-disabled': 'This account is disabled. Contact the project administrator.',
+      'auth/operation-not-allowed': 'Email sign-in is disabled in Firebase Authentication.',
+      'auth/invalid-credential': 'Check your email and password and try again.',
+      'auth/invalid-email': 'Enter a valid email address.'
+    };
+    message.textContent = reasons[error.code] || 'Sign-in failed. (' + (error.code || 'unknown error') + ')';
   }
 };
 document.getElementById('logout').onclick = () => signOut(auth);
@@ -423,9 +429,9 @@ let unsubscribe = () => {};
 let attempt = 0;
 let timer;
 switchAccount.onclick = () => signOut(auth);
-retry.onclick = () => connect(auth.currentUser);
+retry.onclick = () => connect(auth.currentUser, true);
 onAuthStateChanged(auth, connect);
-async function connect(user) {
+async function connect(user, refresh = false) {
   const current = ++attempt;
   clearTimeout(timer);
   unsubscribe();
@@ -444,7 +450,7 @@ async function connect(user) {
     retry.hidden = false;
   }, 15000);
   try {
-    await getToken(appCheck);
+    await getToken(appCheck, refresh);
   } catch (error) {
     if (current !== attempt) return;
     clearTimeout(timer);
@@ -460,6 +466,20 @@ async function connect(user) {
     message.textContent = 'Browser verified. Sign in with your owner account.';
     return;
   }
+  if (refresh) {
+    message.textContent = 'Refreshing your sign-in…';
+    try {
+      await user.getIdToken(true);
+    } catch (error) {
+      if (current !== attempt) return;
+      message.textContent = error.code === 'auth/network-request-failed'
+        ? 'Cannot refresh sign-in while offline. Reconnect and retry.'
+        : 'Your session could not be renewed. Sign out and sign in again.';
+      retry.hidden = false;
+      return;
+    }
+    if (current !== attempt || user !== auth.currentUser) return;
+  }
   message.textContent = 'Checking access to orders…';
   timer = setTimeout(() => {
     message.textContent = 'Signed in. Waiting for a connection to Firestore…';
@@ -473,7 +493,8 @@ async function connect(user) {
     const previous = new Map(window.__orders.map(o => [o.__fireId, o]));
     window.__orders = snapshot.docs.map(record => {
       const data = record.data();
-      const recent = Date.now() - data.createdAt?.toMillis?.() < 300000;
+      const created = typeof data.createdAt?.toMillis === 'function' ? data.createdAt.toMillis() : 0;
+      const recent = Date.now() - created < 300000;
       if (!first && !previous.has(record.id)) showToast('New order: ' + (data.customerName || data.name || 'Customer'), false);
       return {...data, __fireId:record.id, __isNew:previous.get(record.id)?.__isNew ?? recent};
     });
@@ -491,9 +512,14 @@ async function connect(user) {
     window.__orders = [];
     closeModal();
     window.__renderAll();
-    message.textContent = error.code === 'permission-denied'
-      ? 'Signed in, but Firestore denied access to orders. Verify the owner account.'
-      : 'Could not load orders. (' + error.code + ')';
+    const reasons = {
+      'permission-denied': 'Order access denied. Check the signed-in account. If it was recreated, the administrator must update its owner record to match the new Firebase UID.',
+      'unauthenticated': 'Your session expired. Retry to refresh it or sign in again.',
+      'unavailable': 'Firestore is unavailable. Check your connection and retry.',
+      'resource-exhausted': 'Firestore has reached a usage limit. Contact the project administrator.',
+      'deadline-exceeded': 'The database took too long to respond. Retry the connection.'
+    };
+    message.textContent = reasons[error.code] || 'Could not load orders. (' + (error.code || 'unknown error') + ')';
   });
 }
 </script>
