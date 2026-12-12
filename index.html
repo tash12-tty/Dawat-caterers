@@ -6,7 +6,6 @@
 <title>Dawat Caterers – Premium Catering Services</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check-compat.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -354,25 +353,25 @@ footer{background:var(--brown2);padding:3rem;text-align:center}
       </div>
       <div class="oform">
         <div class="frow">
-          <div class="fg" id="fg-name"><label>Customer Name <span class="req">*</span></label><input type="text" id="f-name" placeholder="Your full name"><span class="ferr" id="err-name">Please enter your name</span></div>
+          <div class="fg" id="fg-name"><label>Customer Name <span class="req">*</span></label><input type="text" id="f-name" maxlength="100" placeholder="Your full name"><span class="ferr" id="err-name">Please enter your name</span></div>
           <div class="fg"><label>Order ID</label><input type="text" id="f-oid" readonly><span class="hint">Auto-generated for your reference</span></div>
         </div>
         <div class="frow">
           <div class="fg" id="fg-phone"><label>Phone Number <span class="req">*</span></label><input type="tel" id="f-phone" placeholder="+91 98765 43210"><span class="ferr" id="err-phone">Enter a valid phone number</span></div>
-          <div class="fg" id="fg-email"><label>Email Address <span class="req">*</span></label><input type="email" id="f-email" placeholder="you@example.com"><span class="ferr" id="err-email">Enter a valid email</span></div>
+          <div class="fg" id="fg-email"><label>Email Address <span class="req">*</span></label><input type="email" id="f-email" maxlength="254" placeholder="you@example.com"><span class="ferr" id="err-email">Enter a valid email</span></div>
         </div>
         <div class="frow">
           <div class="fg" id="fg-event"><label>Event Type <span class="req">*</span></label>
             <select id="f-event"><option value="">— Select Event Type —</option><option>Wedding</option><option>Birthday Party</option><option>Corporate Event</option><option>Anniversary</option><option>Religious Ceremony</option><option>Engagement</option><option>Baby Shower</option><option>Other</option></select>
             <span class="ferr" id="err-event">Please select event type</span></div>
-          <div class="fg" id="fg-guests"><label>Number of Guests <span class="req">*</span></label><input type="number" id="f-guests" placeholder="e.g. 150" min="10"><span class="ferr" id="err-guests">Minimum 10 guests required</span></div>
+          <div class="fg" id="fg-guests"><label>Number of Guests <span class="req">*</span></label><input type="number" id="f-guests" placeholder="e.g. 150" min="10" max="10000"><span class="ferr" id="err-guests">Enter 10 to 10,000 guests</span></div>
         </div>
         <div class="frow">
           <div class="fg" id="fg-date"><label>Event Date <span class="req">*</span></label><input type="date" id="f-date"><span class="ferr" id="err-date">Select a valid future date</span></div>
           <div class="fg" id="fg-time"><label>Delivery Time <span class="req">*</span></label><input type="time" id="f-time"><span class="ferr" id="err-time">Please select delivery time</span></div>
         </div>
         <div class="frow full">
-          <div class="fg" id="fg-venue"><label>Venue / Delivery Address <span class="req">*</span></label><input type="text" id="f-venue" placeholder="Full address of the event venue"><span class="ferr" id="err-venue">Please enter venue address</span></div>
+          <div class="fg" id="fg-venue"><label>Venue / Delivery Address <span class="req">*</span></label><input type="text" id="f-venue" maxlength="1000" placeholder="Full address of the event venue"><span class="ferr" id="err-venue">Please enter venue address</span></div>
         </div>
         <div class="frow full">
           <div class="fg" id="fg-menu"><label>Menu Package <span class="req">*</span></label>
@@ -390,7 +389,7 @@ footer{background:var(--brown2);padding:3rem;text-align:center}
         <div class="xitem"><input type="checkbox" id="ex-dessert" onchange="toggleX(this,'xdq')"><label class="xlbl" for="ex-dessert">Extra Desserts</label><div class="xqty" id="xdq"><input type="number" value="50" min="10" step="10" id="xdq-v"><span>portions</span></div></div>
         <div class="xitem"><input type="checkbox" id="ex-water" onchange="toggleX(this,'xwq')"><label class="xlbl" for="ex-water">Extra Water Bottles (1L)</label><div class="xqty" id="xwq"><input type="number" value="24" min="12" step="12" id="xwq-v"><span>bottles</span></div></div>
         <div class="xitem"><input type="checkbox" id="ex-bread" onchange="toggleX(this,'xbq')"><label class="xlbl" for="ex-bread">Breads (Naan / Roti / Paratha)</label><div class="xqty" id="xbq"><input type="number" value="100" min="50" step="50" id="xbq-v"><span>pieces</span></div></div>
-        <div style="margin-top:1rem"><div class="fg"><label>Special Requests</label><textarea id="f-special" placeholder="e.g. Extra Butter Chicken for 50 people, Jain food separately for 10 guests, extra 2kg halwa…"></textarea></div></div>
+        <div style="margin-top:1rem"><div class="fg"><label>Special Requests</label><textarea id="f-special" maxlength="2000" placeholder="e.g. Extra Butter Chicken for 50 people, Jain food separately for 10 guests, extra 2kg halwa…"></textarea></div></div>
       </div>
 
       <div class="order-foot">
@@ -429,21 +428,8 @@ footer{background:var(--brown2);padding:3rem;text-align:center}
 
 <!-- FIREBASE -->
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { app } from './firebase-client.js';
 import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-const app = initializeApp({
-  apiKey:"AIzaSyDeLIJ-_VNF4oSHBVg8Y_vItc6VSbGSXQQ",
-  authDomain:"dawat-caterers.firebaseapp.com",
-  projectId:"dawat-caterers",
-  storageBucket:"dawat-caterers.firebasestorage.app",
-  messagingSenderId:"719274841723",
-  appId:"1:719274841723:web:265b217ab0274314c8f4de"
-});
-const appCheck = firebase.appCheck();
-appCheck.activate(
-  new firebase.appCheck.ReCaptchaV3Provider(6Lc7QhktAAAAAE6V_dl9ToHwd8tyPX44h3-9YeXK),
-  true
-);
 const db = getFirestore(app);
 window.__db = db;
 window.__col = collection;
@@ -509,10 +495,10 @@ function validateAll(){
   const today=new Date();today.setHours(0,0,0,0);
   let ok=true;
   ok&=chk('f-name','err-name',v=>v.trim().length>=2);
-  ok&=chk('f-phone','err-phone',v=>/^[+\d\s\-]{7,15}$/.test(v.trim()));
+  ok&=chk('f-phone','err-phone',v=>/^[+\d\s\-]{7,15}$/.test(v.trim()) && v.replace(/\D/g,"").length >= 7);
   ok&=chk('f-email','err-email',v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()));
   ok&=chk('f-event','err-event',v=>v!=='');
-  ok&=chk('f-guests','err-guests',v=>parseInt(v)>=10);
+  ok&=chk('f-guests','err-guests',v=>Number.isSafeInteger(Number(v)) && Number(v)>=10 && Number(v)<=10000);
   ok&=chk('f-date','err-date',v=>v&&new Date(v+'T00:00:00')>=today);
   ok&=chk('f-time','err-time',v=>v!=='');
   ok&=chk('f-venue','err-venue',v=>v.trim().length>3);
@@ -522,7 +508,7 @@ function validateAll(){
 ['f-name','f-phone','f-email','f-event','f-guests','f-date','f-time','f-venue','f-menu'].forEach(id=>{
   document.getElementById(id)?.addEventListener('blur',()=>{
     const today=new Date();today.setHours(0,0,0,0);
-    const map={'f-name':v=>v.trim().length>=2,'f-phone':v=>/^[+\d\s\-]{7,15}$/.test(v.trim()),'f-email':v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),'f-event':v=>v!=='','f-guests':v=>parseInt(v)>=10,'f-date':v=>v&&new Date(v+'T00:00:00')>=today,'f-time':v=>v!=='','f-venue':v=>v.trim().length>3,'f-menu':v=>v!==''};
+    const map={'f-name':v=>v.trim().length>=2,'f-phone':v=>/^[+\d\s\-]{7,15}$/.test(v.trim()) && v.replace(/\D/g,"").length >= 7,'f-email':v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),'f-event':v=>v!=='','f-guests':v=>Number.isSafeInteger(Number(v)) && Number(v)>=10 && Number(v)<=10000,'f-date':v=>v&&new Date(v+'T00:00:00')>=today,'f-time':v=>v!=='','f-venue':v=>v.trim().length>3,'f-menu':v=>v!==''};
     chk(id,'err-'+id.replace('f-',''),map[id]);
   });
 });
@@ -543,6 +529,12 @@ async function submitOrder(){
     return;
   }
   if(!validateAll()){document.querySelector('.fg.err')?.scrollIntoView({behavior:'smooth',block:'center'});return}
+  for (const row of document.querySelectorAll('.xitem')) {
+    const qty = row.querySelector('input[type=number]');
+    if (row.querySelector('input[type=checkbox]').checked && (!qty.value || !qty.reportValidity())) {
+      showToast('Please check the selected extra quantity.'); qty.focus(); return;
+    }
+  }
   if(!window.__fbReady){showToast('⚠ Connection not ready. Please wait a moment.');return}
   const btn=document.getElementById('submit-btn');
   btn.classList.add('loading');btn.disabled=true;
@@ -563,6 +555,7 @@ async function submitOrder(){
       extras,status:'Pending',priority:null,
       createdAt:window.__ts()
     });
+    lastSubmit = Date.now();
     const fd=new Date(date+'T00:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
     const[h,m]=time.split(':');const hr=parseInt(h);
     const ft=`${hr>12?hr-12:hr||12}:${m} ${hr>=12?'PM':'AM'}`;
@@ -600,3 +593,4 @@ function closeModal(){
 </script>
 </body>
 </html>
+

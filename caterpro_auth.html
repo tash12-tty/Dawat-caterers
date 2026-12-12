@@ -190,28 +190,35 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
 
 @media(max-width:900px){.body-layout{grid-template-columns:1fr}.sidebar{display:none}.stats-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.stats-grid{grid-template-columns:1fr}.mfgrid{grid-template-columns:1fr}.ocard-head{flex-wrap:wrap}}
+[hidden]{display:none!important}
+#owner-login label{display:block;margin:12px 0}
 </style>
 </head>
 <body>
 
 <!-- LOADING OVERLAY -->
 <div class="loading-overlay" id="loading-overlay">
-  <div class="lo-spinner"></div>
-  <div class="lo-text">Loading CaterPro…</div>
+  <form id="owner-login" class="settings-card">
+    <h2>Owner sign-in</h2>
+    <label>Email <input id="owner-email" type="email" autocomplete="username" required></label>
+    <label>Password <input id="owner-password" type="password" autocomplete="current-password" required></label>
+    <button class="btn btn-gold">Sign in</button>
+  </form>
+  <div role="status" id="login-status">Connecting to Firebase…</div>
 </div>
 
 <!-- APP -->
-<div id="app">
+<div id="app" hidden>
 
   <!-- TOPBAR -->
   <div class="topbar">
     <div class="topbar-logo">🍽 CaterPro &nbsp;<span style="font-size:13px;font-family:'Jost',sans-serif;color:var(--text3);font-weight:400">Dawat Caterers Dashboard</span></div>
     <div class="topbar-right">
       <div class="topbar-date" id="topbar-date"></div>
-      <span class="live-dot" title="Live Firebase connection active"></span>
-      <span style="font-size:11px;color:var(--green)">Live</span>
+      <span id="sync-status" role="status"></span>
+      <button class="btn btn-ghost btn-sm" id="logout">Sign out</button>
       <button class="btn btn-ghost btn-sm" onclick="openModal()">+ New Order</button>
-      <button class="btn btn-ai btn-sm" onclick="aiPrioritizeAll()">✦ AI Prioritize All</button>
+      <button class="btn btn-ai btn-sm" onclick="aiPrioritizeAll()">✦ Prioritize All</button>
     </div>
   </div>
 
@@ -302,9 +309,9 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
           <p style="font-size:13px;color:var(--text3);line-height:1.7">All orders are stored in <strong style="color:var(--gold)">Firebase Firestore</strong> under your <em>dawat-caterers</em> project. Customer orders arrive automatically from the Dawat Caterers website. You can also add orders manually using the <strong>+ New Order</strong> button.<br><br>To manage or view raw data, visit <a href="https://console.firebase.google.com" target="_blank" style="color:var(--gold)">console.firebase.google.com</a>.</p>
         </div>
         <div class="settings-card">
-          <h3>🤖 AI Prioritization</h3>
-          <p style="font-size:13px;color:var(--text3);line-height:1.7;margin-bottom:1rem">Use <strong style="color:var(--gold)">✦ AI Rate</strong> on any order card to rate a single order, or use <strong style="color:var(--gold)">✦ AI Prioritize All</strong> in the topbar to rate every active order at once. Priorities are saved back to Firebase instantly.</p>
-          <button class="btn btn-ai" onclick="aiPrioritizeAll()">✦ AI Prioritize All Orders Now</button>
+          <h3>Order prioritization</h3>
+          <p style="font-size:13px;color:var(--text3);line-height:1.7;margin-bottom:1rem">Use <strong style="color:var(--gold)">✦ Rate</strong> on any order card to rate a single order, or use <strong style="color:var(--gold)">✦ Prioritize All</strong> in the topbar to rate every active order at once. Priorities are saved back to Firebase instantly.</p>
+          <button class="btn btn-ai" onclick="aiPrioritizeAll()">✦ Prioritize All Orders Now</button>
         </div>
         <div class="settings-card" style="border-color:var(--red-border)">
           <h3 style="color:var(--red)">⚠ Danger Zone</h3>
@@ -369,17 +376,11 @@ h1,h2,h3{font-family:'Playfair Display',serif;font-weight:600}
 
 <!-- FIREBASE SDK -->
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { app } from './firebase-client.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-const app = initializeApp({
-  apiKey:"AIzaSyDeLIJ-_VNF4oSHBVg8Y_vItc6VSbGSXQQ",
-  authDomain:"dawat-caterers.firebaseapp.com",
-  projectId:"dawat-caterers",
-  storageBucket:"dawat-caterers.firebasestorage.app",
-  messagingSenderId:"719274841723",
-  appId:"1:719274841723:web:265b217ab0274314c8f4de"
-});
+
 const db = getFirestore(app);
 
 window.__db  = db;
@@ -390,43 +391,67 @@ window.__del = deleteDoc;
 window.__doc = doc;
 window.__ts  = serverTimestamp;
 
-// Start real-time listener
-window.__orders = [];
-const q = query(collection(db,'orders'), orderBy('createdAt','desc'));
-window.__unsubscribe = onSnapshot(q, (snapshot) => {
-  snapshot.docChanges().forEach(change => {
-    if(change.type === 'added'){
-      const data = change.doc.data();
-      const existing = window.__orders.find(o => o.__fireId === change.doc.id);
-      if(!existing){
-        const ts = data.createdAt?.toDate?.();
-        const isNew = ts && (Date.now() - ts.getTime()) < 5 * 60 * 1000;
-        window.__orders.unshift({ ...data, __fireId: change.doc.id, __isNew: isNew });
-        if(isNew && window.__appReady){
-          showToast('🆕 New order: ' + (data.customerName || data.name || 'Customer'), false);
-        }
-      }
-    }
-    if(change.type === 'modified'){
-      const idx = window.__orders.findIndex(o => o.__fireId === change.doc.id);
-      if(idx !== -1) window.__orders[idx] = { ...change.doc.data(), __fireId: change.doc.id, __isNew: window.__orders[idx].__isNew };
-    }
-    if(change.type === 'removed'){
-      window.__orders = window.__orders.filter(o => o.__fireId !== change.doc.id);
-    }
-  });
-  if(window.__appReady) window.__renderAll();
-}, (err) => {
-  console.error('Firestore error:', err);
-  showToast('⚠ Database connection issue.');
-});
-
-// Boot the app after Firebase is ready
-setTimeout(() => {
-  window.__appReady = true;
-  document.getElementById('loading-overlay').classList.add('hide');
+const auth = getAuth(app);
+const gate = document.getElementById('loading-overlay');
+const dashboard = document.getElementById('app');
+const form = document.getElementById('owner-login');
+const message = document.getElementById('login-status');
+form.onsubmit = async event => {
+  event.preventDefault();
+  try {
+    await signInWithEmailAndPassword(auth, form.querySelector('[type=email]').value.trim(), form.querySelector('[type=password]').value);
+    form.reset();
+  } catch {
+    message.textContent = 'Sign-in failed. Check your credentials and connection.';
+  }
+};
+document.getElementById('logout').onclick = () => signOut(auth);
+let unsubscribe = () => {};
+let accessError = '';
+onAuthStateChanged(auth, async user => {
+  unsubscribe();
+  window.__orders = [];
   window.__renderAll();
-}, 900);
+  closeModal();
+  dashboard.hidden = true;
+  gate.hidden = false;
+  form.hidden = !!user;
+  message.textContent = user ? 'Checking owner access…' : accessError || 'Sign in with your owner account.';
+  accessError = '';
+  if (!user) return;
+  try {
+    const {getDocFromServer} = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+    const membership = await getDocFromServer(doc(db, 'owners', user.uid));
+    if (user !== auth.currentUser) return;
+    if (!membership.exists()) throw new Error('Owner account required');
+  } catch {
+    if (user !== auth.currentUser) return;
+    accessError = 'Could not verify owner access. Check the account, project settings and connection.';
+    await signOut(auth);
+    return;
+  }
+  let first = true;
+  unsubscribe = onSnapshot(collection(db, 'orders'), {includeMetadataChanges:true}, snapshot => {
+    if (user !== auth.currentUser || (first && snapshot.metadata.fromCache)) return;
+    const previous = new Map(window.__orders.map(o => [o.__fireId, o]));
+    window.__orders = snapshot.docs.map(record => {
+      const data = record.data();
+      const recent = Date.now() - data.createdAt?.toMillis?.() < 300000;
+      if (!first && !previous.has(record.id)) showToast('New order: ' + (data.customerName || data.name || 'Customer'), false);
+      return {...data, __fireId:record.id, __isNew:previous.get(record.id)?.__isNew ?? recent};
+    });
+    first = false;
+    dashboard.hidden = false;
+    gate.hidden = true;
+    document.getElementById('sync-status').textContent = snapshot.metadata.fromCache ? 'Offline · cached orders' : 'Live';
+    window.__renderAll();
+  }, async error => {
+    if (user !== auth.currentUser) return;
+    dashboard.hidden = true;
+    accessError = error.code === 'permission-denied' ? 'This account cannot access orders. Check owner access and App Check.' : 'Could not load orders. Check your connection and sign in again.';
+    await signOut(auth);
+  });
+});
 </script>
 
 <script>
@@ -460,12 +485,15 @@ function cdHTML(d){
   return`<span class="cd-ok">In ${n}d</span>`;
 }
 function pClass(p){return{Critical:'p-critical',High:'p-high',Medium:'p-medium',Low:'p-low'}[p]||''}
-function pPill(p){if(!p)return`<span class="ppill pp-none">Unrated</span>`;return`<span class="ppill pp-${p.toLowerCase()}">${p}</span>`}
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function pPill(p){if(!p)return`<span class="ppill pp-none">Unrated</span>`;return`<span class="ppill pp-${escapeHtml(String(p).toLowerCase())}">${escapeHtml(p)}</span>`}
 function evBadge(e){
   const m={'Wedding':'ev-wedding','Birthday Party':'ev-birthday','Corporate Event':'ev-corporate','Engagement':'ev-corporate','Anniversary':'ev-other','Religious Ceremony':'ev-other','Baby Shower':'ev-other','Conference':'ev-conference'};
-  return`<span class="oev-badge ${m[e]||'ev-other'}">${e||'—'}</span>`
+  return`<span class="oev-badge ${m[e]||'ev-other'}">${escapeHtml(e||'—')}</span>`
 }
-function sdot(s){const m={Pending:'sd-pending',Confirmed:'sd-confirmed',Delivered:'sd-delivered',Cancelled:'sd-cancelled'};return`<span class="sdot ${m[s]||'sd-pending'}"></span>${s}`}
+function sdot(s){const m={Pending:'sd-pending',Confirmed:'sd-confirmed',Delivered:'sd-delivered',Cancelled:'sd-cancelled'};return`<span class="sdot ${m[s]||'sd-pending'}"></span>${escapeHtml(s)}`}
 
 function showToast(msg,err=true){
   const t=document.getElementById('toast');
@@ -546,20 +574,21 @@ async function saveOrder(){
     menuPackage:document.getElementById('mf-menu').value,
     phone:document.getElementById('mf-phone').value.trim(),
     venue:document.getElementById('mf-venue').value.trim(),
-    notes:document.getElementById('mf-notes').value.trim(),
-    source:'manual',priority:null,aiReason:null
+    notes:document.getElementById('mf-notes').value.trim()
   };
   try{
     if(editingId){
       const {__fireId,...rest}=order;
       await window.__upd(window.__doc(window.__db,'orders',editingId),rest);
     } else {
+      Object.assign(order, {source:'manual',priority:null,aiReason:null});
       order.orderId=document.getElementById('mf-id').value;
       order.createdAt=window.__ts();
       await window.__add(window.__col(window.__db,'orders'),order);
     }
+    const updated = !!editingId;
     closeModal();
-    showToast(editingId?'✅ Order updated!':'✅ Order added!',false);
+    showToast(updated?'✅ Order updated!':'✅ Order added!',false);
   }catch(e){console.error(e);showToast('⚠ Failed to save. Check your connection.')}
 }
 
@@ -620,7 +649,7 @@ function filteredOrders(){
 }
 
 function orderCardHTML(o,expanded=false){
-  const fid=o.__fireId||'';
+  const fid=escapeHtml(encodeURIComponent(o.__fireId).replace(/'/g,'%27'));
   const name=o.customerName||o.name||'—';
   const oid=o.orderId||o.id||'—';
   const ev=o.eventType||o.event_type||'Other';
@@ -632,47 +661,57 @@ function orderCardHTML(o,expanded=false){
   const phone=o.phone||'—';
   const email=o.email||'—';
   const venue=o.venue||'—';
-  const extras=(o.extras||[]).join(', ')||'None';
+  const extras=(Array.isArray(o.extras) ? o.extras.join(', ') : o.extras)||'None';
   const notes=o.notes||'';
 
-  return`<div class="ocard ${pClass(o.priority)}" id="ocard-${fid}">
-    <div class="ocard-head" onclick="toggleOCard('${fid}');markRead('${fid}')">
-      <div class="oid">${oid}</div>
-      <div class="oname">${name}${o.__isNew?' <span class="new-badge">NEW</span>':''}</div>
+  return`<div class="ocard ${pClass(o.priority)}" data-order="${fid}">
+    <div class="ocard-head" onclick="toggleOCard(this,decodeURIComponent('${fid}'))">
+      <div class="oid">${escapeHtml(oid)}</div>
+      <div class="oname">${escapeHtml(name)}${o.__isNew?' <span class="new-badge">NEW</span>':''}</div>
       ${evBadge(ev)}
-      <div class="odate">📅 ${fmtDate(date)} &nbsp;⏰ ${time||'—'} &nbsp;${date?cdHTML(date):''}</div>
+      <div class="odate">📅 ${fmtDate(date)} &nbsp;⏰ ${escapeHtml(time||'—')} &nbsp;${date?cdHTML(date):''}</div>
       ${pPill(o.priority)}
     </div>
-    <div class="ocard-body ${expanded?'open':''}" id="obody-${fid}">
+    <div class="ocard-body ${expanded?'open':''}" >
       <div class="detail-grid">
         <div class="dg"><label>Status</label><span>${sdot(status)}</span></div>
-        <div class="dg"><label>Guests</label><span>${guests}</span></div>
-        <div class="dg"><label>Phone</label><span>${phone}</span></div>
-        <div class="dg"><label>Email</label><span style="word-break:break-all">${email}</span></div>
-        <div class="dg"><label>Menu Package</label><span>${menu}</span></div>
+        <div class="dg"><label>Guests</label><span>${escapeHtml(guests)}</span></div>
+        <div class="dg"><label>Phone</label><span>${escapeHtml(phone)}</span></div>
+        <div class="dg"><label>Email</label><span style="word-break:break-all">${escapeHtml(email)}</span></div>
+        <div class="dg"><label>Menu Package</label><span>${escapeHtml(menu)}</span></div>
         <div class="dg"><label>Source</label><span>${o.source==='manual'?'📝 Manual':'🌐 Website'}</span></div>
-        ${venue!=='—'?`<div class="dg dg-full"><label>Venue</label><span>${venue}</span></div>`:''}
-        ${extras!=='None'?`<div class="dg dg-full"><label>Extras & Add-ons</label><span>${extras}</span></div>`:''}
-        ${notes?`<div class="dg dg-full"><label>Notes</label><span>${notes}</span></div>`:''}
+        ${venue!=='—'?`<div class="dg dg-full"><label>Venue</label><span>${escapeHtml(venue)}</span></div>`:''}
+        ${extras!=='None'?`<div class="dg dg-full"><label>Extras & Add-ons</label><span>${escapeHtml(extras)}</span></div>`:''}
+        ${notes?`<div class="dg dg-full"><label>Notes</label><span>${escapeHtml(notes)}</span></div>`:''}
       </div>
-      ${o.aiReason?`<div class="ai-box"><span>✦</span><div><strong>AI Priority Reason</strong>${o.aiReason}</div></div>`:''}
+      ${o.aiReason?`<div class="ai-box"><span>✦</span><div><strong>Priority Reason</strong>${escapeHtml(o.aiReason)}</div></div>`:''}
       <div class="card-actions">
-        <button class="btn btn-ghost btn-sm" onclick="openModal('${fid}')">✏️ Edit</button>
-        <select class="btn btn-ghost btn-sm" style="padding:5px 8px;cursor:pointer" onchange="updateStatus('${fid}',this.value)">
+        <button class="btn btn-ghost btn-sm" onclick="openModal(decodeURIComponent('${fid}'))">✏️ Edit</button>
+        <select class="btn btn-ghost btn-sm" style="padding:5px 8px;cursor:pointer" onchange="updateStatus(decodeURIComponent('${fid}'),this.value)">
           <option value="">Change Status…</option>
           <option value="Pending">Pending</option>
           <option value="Confirmed">Confirmed</option>
           <option value="Delivered">Delivered</option>
           <option value="Cancelled">Cancelled</option>
         </select>
-        <button class="btn btn-ai btn-sm" onclick="aiRateSingle('${fid}')">✦ AI Rate</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteOrder('${fid}')">🗑 Delete</button>
+        <button class="btn btn-ai btn-sm" onclick="aiRateSingle(decodeURIComponent('${fid}'))">✦ Rate</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteOrder(decodeURIComponent('${fid}'))">🗑 Delete</button>
       </div>
     </div>
   </div>`;
 }
 
-function toggleOCard(fid){document.getElementById('obody-'+fid)?.classList.toggle('open')}
+function toggleOCard(header, fid) {
+  header.nextElementSibling.classList.toggle('open');
+  const order = window.__orders.find(o => o.__fireId === fid);
+  if (order && order.__isNew) {
+    order.__isNew = false;
+    for (const item of document.querySelectorAll('[data-order]')) {
+      if (decodeURIComponent(item.dataset.order) === fid) item.querySelector('.new-badge')?.remove();
+    }
+    document.getElementById('s-new').textContent = window.__orders.filter(o => o.__isNew).length;
+  }
+}
 
 function renderOrders(){
   const list=filteredOrders();
@@ -700,7 +739,7 @@ function renderDashboard(){
     bar.classList.add('show');
     document.getElementById('reminder-list').innerHTML=urgent.map(o=>{
       const d=daysUntil(o.date||o.event_date);
-      return`<div class="rb-item">⚡ <strong>${o.customerName||o.name}</strong> — ${o.eventType||o.event_type||'Event'} on <strong>${fmtDate(o.date||o.event_date)}</strong> at ${o.time||o.event_time||'—'} &nbsp;·&nbsp; ${d===0?'<span style="color:var(--red);font-weight:700">TODAY</span>':`<span style="color:var(--orange)">${d}d away</span>`} &nbsp;·&nbsp; Guests: ${o.guests||'—'}</div>`;
+      return`<div class="rb-item">⚡ <strong>${escapeHtml(o.customerName||o.name)}</strong> — ${escapeHtml(o.eventType||o.event_type||'Event')} on <strong>${fmtDate(o.date||o.event_date)}</strong> at ${escapeHtml(o.time||o.event_time||'—')} &nbsp;·&nbsp; ${d===0?'<span style="color:var(--red);font-weight:700">TODAY</span>':`<span style="color:var(--orange)">${d}d away</span>`} &nbsp;·&nbsp; Guests: ${escapeHtml(o.guests||'—')}</div>`;
     }).join('');
   } else bar.classList.remove('show');
 
@@ -736,7 +775,7 @@ function renderCalendar(){
     const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const dayOrders=(window.__orders||[]).filter(o=>(o.date||o.event_date)===ds);
     const isToday=d===TODAY.getDate()&&calMonth===TODAY.getMonth()&&calYear===TODAY.getFullYear();
-    html+=`<div class="cal-cell ${isToday?'today':''}"><div class="cal-num">${d}</div>${dayOrders.map(o=>{const cls={'Wedding':'ev-wedding','Birthday Party':'ev-birthday','Corporate Event':'ev-corporate'}[o.eventType||o.event_type]||'ev-other';return`<div class="cal-ev ${cls}" title="${o.customerName||o.name} — ${o.time||''}">${(o.customerName||o.name||'').split(' ')[0]}</div>`;}).join('')}</div>`;
+    html+=`<div class="cal-cell ${isToday?'today':''}"><div class="cal-num">${d}</div>${dayOrders.map(o=>{const cls={'Wedding':'ev-wedding','Birthday Party':'ev-birthday','Corporate Event':'ev-corporate'}[o.eventType||o.event_type]||'ev-other';return`<div class="cal-ev ${cls}" title="${escapeHtml(o.customerName||o.name)} — ${escapeHtml(o.time||'')}">${escapeHtml((o.customerName||o.name||'').split(' ')[0])}</div>`;}).join('')}</div>`;
   }
   document.getElementById('cal-body').innerHTML=html;
 }
@@ -745,44 +784,31 @@ function changeMonth(d){calMonth+=d;if(calMonth>11){calMonth=0;calYear++}if(calM
 // ════════════════════════════════════
 // AI PRIORITIZE
 // ════════════════════════════════════
-async function aiRateSingle(fid){
-  const o=(window.__orders||[]).find(x=>x.__fireId===fid);
-  if(!o)return;
-  const body=document.getElementById('obody-'+fid);
-  body.classList.add('open');
-  body.querySelectorAll('.ai-box,.ai-loading').forEach(el=>el.remove());
-  const loader=document.createElement('div');
-  loader.className='ai-loading';
-  loader.innerHTML=`<div class="spinner"></div> AI is analysing this order…`;
-  body.appendChild(loader);
-  const du=daysUntil(o.date||o.event_date);
-  const prompt=`You are a catering business AI. Analyse this order and assign a priority.\n\nOrder:\n- Name: ${o.customerName||o.name}\n- Event: ${o.eventType||o.event_type}\n- Date: ${o.date||o.event_date} (${du} days from today)\n- Time: ${o.time||o.event_time}\n- Guests: ${o.guests}\n- Menu: ${o.menuPackage||'Not specified'}\n- Status: ${o.status}\n\nPriority Rules:\n- Critical: ≤2 days OR ≥500 guests\n- High: 3–7 days OR ≥200 guests\n- Medium: 8–14 days\n- Low: 15+ days\n\nRespond ONLY with JSON (no markdown):\n{"priority":"Critical|High|Medium|Low","reason":"One clear sentence."}`;
-  try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:200,messages:[{role:'user',content:prompt}]})});
-    const data=await res.json();
-    const json=JSON.parse(data.content[0].text.trim().replace(/```json|```/g,'').trim());
-    await window.__upd(window.__doc(window.__db,'orders',fid),{priority:json.priority,aiReason:json.reason});
-    loader.remove();
-    showToast(`✦ Priority: ${json.priority}`,false);
-  }catch(e){loader.remove();showToast('⚠ AI rating failed. Try again.')}
+async function rateOrder(order) {
+  const days = daysUntil(order.date || order.event_date);
+  const guests = Number(order.guests) || 0;
+  let priority = 'Low';
+  if (days <= 2 || guests >= 500) priority = 'Critical';
+  else if (days <= 7 || guests >= 200) priority = 'High';
+  else if (days <= 14) priority = 'Medium';
+  await window.__upd(window.__doc(window.__db, 'orders', order.__fireId), {
+    priority, aiReason: days + ' days until event, ' + guests + ' guests.'
+  });
 }
-
-async function aiPrioritizeAll(){
-  const active=(window.__orders||[]).filter(o=>o.status!=='Delivered'&&o.status!=='Cancelled');
-  if(!active.length){showToast('No active orders to prioritize.');return}
-  showToast('✦ AI is analysing all orders…',false);
-  const summary=active.map(o=>({fireId:o.__fireId,name:o.customerName||o.name,event:o.eventType||o.event_type,date:o.date||o.event_date,guests:o.guests,daysUntil:daysUntil(o.date||o.event_date)}));
-  const prompt=`You are a catering AI. Prioritise ALL these orders.\n\n${JSON.stringify(summary)}\n\nRules: Critical=≤2d or ≥500 guests; High=3-7d or ≥200 guests; Medium=8-14d; Low=15+d\n\nRespond ONLY with JSON array (no markdown):\n[{"fireId":"...","priority":"Critical|High|Medium|Low","reason":"One sentence."}]`;
-  try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
-    const data=await res.json();
-    const arr=JSON.parse(data.content[0].text.trim().replace(/```json|```/g,'').trim());
-    for(const r of arr){
-      if(r.fireId) await window.__upd(window.__doc(window.__db,'orders',r.fireId),{priority:r.priority,aiReason:r.reason});
-    }
-    showToast(`✦ All ${arr.length} orders prioritized!`,false);
-  }catch(e){showToast('⚠ AI prioritization failed.')}
+async function aiRateSingle(fid) {
+  try {
+    await rateOrder(window.__orders.find(order => order.__fireId === fid));
+    showToast('Priority saved.', false);
+  } catch { showToast('Could not save priority.'); }
+}
+async function aiPrioritizeAll() {
+  const active = window.__orders.filter(o => !['Delivered','Cancelled'].includes(o.status));
+  try {
+    for (const order of active) await rateOrder(order);
+    showToast('Priorities saved for ' + active.length + ' active orders.', false);
+  } catch { showToast('Could not finish saving priorities. Retry to finish.'); }
 }
 </script>
 </body>
 </html>
+

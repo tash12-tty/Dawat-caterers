@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner() {
+      return request.auth != null && exists(/databases/$(database)/documents/owners/$(request.auth.uid));
+    }
+    function textBetween(v, low, high) {
+      return v is string && v.size() >= low && v.size() <= high;
+    }
+    function validExtra(extras, i) {
+      return extras.size() <= i || textBetween(extras[i], 1, 2050);
+    }
+    function customerOrder() {
+      let d = request.resource.data;
+      let fields = ['orderId','customerName','phone','email','eventType','guests','date','time','venue','menuPackage','extras','status','priority','createdAt'];
+      return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+        && d.orderId is string && d.orderId.matches('DWT-[A-F0-9]{10}')
+        && textBetween(d.customerName, 2, 100) && textBetween(d.phone, 7, 15)
+        && d.phone.matches('[+0-9 -]+') && textBetween(d.email, 3, 254) && d.email.matches('[^ @]+@[^ @]+[.][^ @]+')
+        && d.eventType in ['Wedding','Birthday Party','Corporate Event','Anniversary','Religious Ceremony','Engagement','Baby Shower','Other']
+        && d.guests is int && d.guests >= 10 && d.guests <= 10000
+        && d.date.matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])')
+        && d.time.matches('([01][0-9]|2[0-3]):[0-5][0-9]')
+        && textBetween(d.venue, 4, 1000)
+        && d.menuPackage in ['Main Course','Gravies Package','Starters Package','Desserts Package','Full Dawat Package']
+        && d.extras is list && d.extras.size() <= 7
+        && validExtra(d.extras,0) && validExtra(d.extras,1) && validExtra(d.extras,2) && validExtra(d.extras,3)
+        && validExtra(d.extras,4) && validExtra(d.extras,5) && validExtra(d.extras,6)
+        && d.status == 'Pending' && d.priority == null && d.createdAt == request.time;
+    }
+    match /owners/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+    match /orders/{id} {
+      allow create: if owner() || customerOrder();
+      allow read, update, delete: if owner();
+    }
+  }
+}
